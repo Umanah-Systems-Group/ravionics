@@ -6,7 +6,7 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-export const PAGES = ["index.html", "fregata.html", "technology.html", "missions.html", "field-kit.html", "about.html", "contact.html", "404.html"];
+export const PAGES = ["index.html", "fregata.html", "fregata-l1-h1.html", "technology.html", "missions.html", "field-kit.html", "about.html", "contact.html", "404.html"];
 export const ASSET = /((?:href|src)="\/)(r\.(?:css|js))(?:\?v=[0-9a-f]+)?(")/g;
 export const stamp = (file) => createHash("sha256").update(readFileSync(join(ROOT, file))).digest("hex").slice(0, 10);
 

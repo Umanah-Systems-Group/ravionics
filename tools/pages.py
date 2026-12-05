@@ -7,12 +7,38 @@ ROOT = Path(__file__).resolve().parent.parent
 F = "/media/films"
 S = "/media/stills"
 
-NAV = [("/", "Home"), ("/fregata.html", "FREGATA"), ("/technology.html", "Technology"),
+NAV = [("/", "Home"), ("/fregata.html", "FREGATA"), ("/fregata-l1-h1.html", "L1 / H1"), ("/technology.html", "Technology"),
        ("/missions.html", "Missions"), ("/field-kit.html", "Field Kit"), ("/about.html", "About"),
        ("/contact.html", "Contact")]
 
 MARK = ('<svg class="mark" viewBox="0 0 32 32" width="22" height="22" aria-hidden="true">'
         '<path d="M2 15.5 L13 13 L16 9 L19 13 L30 15.5 L19 17 L16 23 L13 17 Z" fill="currentColor"/></svg>')
+
+
+def share(title, desc, here):
+    """Share tags as added in PR #7: full X card and og tags on every real page; the 404 keeps the short set."""
+    if not here:
+        return (f'<meta name="theme-color" content="#05070a">\n<meta property="og:title" content="{title}">\n'
+                f'<meta property="og:description" content="{desc}">\n<meta property="og:image" content="https://ravionics.com/og-fregata.jpg">\n'
+                '<meta name="twitter:card" content="summary_large_image">')
+    d = desc.replace("'", "&#x27;")
+    url = "https://ravionics.com" + here
+    img, alt = "https://ravionics.com/og-fregata.jpg", "Ravionics: an unarmed, uncrewed tilt-wing aircraft"
+    return f'''<meta property="og:type" content="website">
+<meta property="og:site_name" content="Ravionics">
+<meta property="og:url" content="{url}">
+<meta property="og:title" content="{title}">
+<meta property="og:description" content="{d}">
+<meta property="og:image" content="{img}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{alt}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{title}">
+<meta name="twitter:description" content="{d}">
+<meta name="twitter:image" content="{img}">
+<meta name="twitter:image:alt" content="{alt}">
+<meta name="theme-color" content="#05070a">'''
 
 
 def head(title, desc, body, here):
@@ -26,11 +52,7 @@ def head(title, desc, body, here):
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{title}</title>
 <meta name="description" content="{desc}">
-<meta name="theme-color" content="#05070a">
-<meta property="og:title" content="{title}">
-<meta property="og:description" content="{desc}">
-<meta property="og:image" content="https://ravionics.com/og-fregata.jpg">
-<meta name="twitter:card" content="summary_large_image">
+{share(title, desc, here)}
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/r.css">
@@ -61,7 +83,7 @@ FOOT = '''</main>
     <a class="btn btn-glass foot-cta" href="/contact.html">Request a briefing <span aria-hidden="true">&rarr;</span></a>
   </div>
   <div class="foot-grid">
-    <nav class="foot-col" aria-label="Aircraft"><b>Aircraft</b><a href="/fregata.html">FREGATA</a><a href="/technology.html">Technology</a><a href="/missions.html">Missions</a><a href="/field-kit.html">Field Kit</a></nav>
+    <nav class="foot-col" aria-label="Aircraft"><b>Aircraft</b><a href="/fregata.html">FREGATA</a><a href="/fregata-l1-h1.html">FREGATA L1 and H1</a><a href="/technology.html">Technology</a><a href="/missions.html">Missions</a><a href="/field-kit.html">Field Kit</a></nav>
     <nav class="foot-col" aria-label="Company"><b>Company</b><a href="/">Home</a><a href="/about.html">About</a><a href="/contact.html">Contact</a><a href="/ravionics-infographic.html">Gap Map</a><a href="/ravionics-cost-model.html">Coverage Model</a></nav>
     <nav class="foot-col" aria-label="Family"><b>Family</b><a href="https://galleion.umanahsystems.com/" rel="noopener">Galleion</a><a href="https://umanahsystems.com/" rel="noopener">Umanah Systems Group</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a></nav>
   </div>
@@ -340,6 +362,87 @@ def fregata():
     return out + FOOT
 
 
+N = "/media/l1h1"
+
+
+def film(name, label, cls="showcase-film loop"):
+    return (f'<video class="{cls}" muted loop playsinline preload="none" poster="{N}/{name}.jpg" aria-label="Concept animation: {label}">'
+            f'<source src="{N}/{name}-m.mp4" type="video/mp4" media="(max-width: 760px)"><source src="{N}/{name}.mp4" type="video/mp4"></video>')
+
+
+def show(media, h, p):
+    return f'''  <section class="showcase" aria-label="{h}">
+    {media}
+    <div class="showcase-copy" data-reveal>
+      <h2>{h}</h2>
+      <p>{p}</p>
+    </div>
+  </section>
+'''
+
+
+def figure(src, alt, h, p):
+    return f'''  <section class="cinema" aria-labelledby="{h[:6].lower().replace(" ", "")}-h">
+    <div class="wrap">
+      <div class="tech-head">
+        <h2 id="{h[:6].lower().replace(" ", "")}-h" data-reveal>{h}</h2>
+        <p data-reveal>{p}</p>
+      </div>
+      <div class="reel" data-reveal><figure><a href="{src}"><img src="{src}" alt="{alt}" width="1920" height="1080" loading="lazy" style="width:100%;height:auto;display:block"></a></figure></div>
+    </div>
+  </section>
+'''
+
+
+def fregata_l1h1():
+    out = head("FREGATA L1 and H1 &middot; Ravionics",
+               "FREGATA L1 and H1: two unarmed, uncrewed lift and cruise aircraft that take off straight up on eight propellers and are designed to stay on watch for more than a day.",
+               "pg-fregata", "/fregata-l1-h1.html")
+    out += page_head("Two sizes.<br><span>One family.</span>",
+                     "FREGATA L1 and H1 lift straight up on eight propellers, fold them away and cruise on one pusher propeller and a long, thin wing. Both are designed and flown in Galleion, in simulation. No aircraft has been built yet.")
+    out += show(film("fregata_l1_turntable", "the camera circles FREGATA L1 in cruise, its eight lift propellers folded and the pusher turning"),
+                "FREGATA L1", "The light one. 191 lb empty, 32 ft of wing, 44 lb of cameras and sensors at 20,000 ft.")
+    out += show(film("fregata_h1_turntable", "the camera circles FREGATA H1 in cruise, the larger of the two"),
+                "FREGATA H1", "The heavy one. 286 lb empty, 41 ft of wing, 88 lb of sensors including a sea-search radar, at 12,000 ft.")
+    rows = [("Empty weight", "191 lb", "286 lb"), ("Take-off weight", "311 lb", "483 lb"), ("Wingspan", "32.3 ft", "40.8 ft"),
+            ("Length", "9.4 ft", "10.9 ft"), ("Sensors", "44 lb at 20,000 ft", "88 lb at 12,000 ft"),
+            ("On station, calm air", "30 h, simulated", "30 h, simulated"), ("In the air holding a 60 kt wind with gusts", "32 h, simulated", "31 h, simulated"),
+            ("Fuel", "11.3 gal of JP-8", "16.2 gal of JP-8"), ("Lift propellers", "8, 2.8 ft", "8, 3.5 ft"),
+            ("Wing panels", "7, each under 5 ft", "9, each under 5 ft"), ("Runway", "None", "None"), ("Weapons", "None, ever", "None, ever")]
+    rs = "\n".join(f"            <tr><td>{a}</td><td>{b}</td><td>{c}</td></tr>" for a, b, c in rows)
+    out += f'''  <section class="technology" aria-labelledby="lh-t">
+    <div class="wrap">
+      <div class="tech-head">
+        <h2 id="lh-t" data-reveal>L1 and H1 in numbers</h2>
+        <p data-reveal>Design figures from Ravionics sizing in Galleion. Hours are from flight simulation with 2 h out and 2 h back.</p>
+      </div>
+      <div class="table-wrap" data-reveal>
+        <table>
+          <caption>FREGATA L1 and H1</caption>
+          <thead><tr><th scope="col"></th><th scope="col">L1</th><th scope="col">H1</th></tr></thead>
+          <tbody>
+{rs}
+          </tbody>
+        </table>
+      </div>
+      <p class="small">Design goals and simulation results, not measurements.</p>
+    </div>
+  </section>
+'''
+    out += figure(f"{N}/fregata_l1_cutaway.jpg", "FREGATA L1 cut open, every part named: camera ball, flight computers, battery, fuel tank, wing spars and ribs, engine bay, radiator and pusher motor",
+                  "Cut open", "The skin comes off the left side. Cameras in the nose, flight computers behind them, the battery, the fuel tank at the balance point, then the engine and generator bay behind the wing.")
+    out += show(film("fregata_h1_cutaway", "the camera swings round FREGATA H1 with its left side cut away"), "Every part has a place",
+                "Firewalls front and back of the engine bay, quick-release rails, cooling air from two inlets, a short exhaust on the spine.")
+    out += figure(f"{N}/fregata_h1_teardown.jpg", "FREGATA H1 pulled apart into its parts, each one named", "Pulled apart",
+                  "Nose, body, tail, nine wing panels, four booms and the engine all come apart for the cases, and go back together by hand.")
+    out += show(film("fregata_l1_teardown", "FREGATA L1 pulls apart into its parts and comes back together"), "Into the cases and back",
+                "Every wing panel is under five feet. A small crew carries the cases a short way to the launch spot.")
+    out += show(film("fregata_l1_xray", "the skin of FREGATA L1 turns to glass, showing the parts inside"), "Through the skin",
+                "The heavy-fuel engine and generator are still being designed. The bay is drawn and sized to take them.")
+    out += close("Always watching.", pic=f"{N}/fregata_l1_hero.jpg")
+    return out + FOOT
+
+
 SYS = [("power", "Power", "Two small heavy-fuel diesels turn generators. They fly the aircraft in cruise and top up the battery."),
        ("battery", "Battery", "Covers takeoff, landing and the transition, the few minutes when power demand peaks."),
        ("fuel", "Fuel", "One tank in the middle of the body, on the same heavy fuel the ship already carries."),
@@ -532,7 +635,7 @@ def notfound():
     return out + FOOT
 
 
-PAGES = {"index.html": index, "fregata.html": fregata, "technology.html": technology, "missions.html": missions,
+PAGES = {"index.html": index, "fregata.html": fregata, "fregata-l1-h1.html": fregata_l1h1, "technology.html": technology, "missions.html": missions,
          "field-kit.html": field_kit, "about.html": about, "contact.html": contact, "404.html": notfound}
 
 if __name__ == "__main__":
