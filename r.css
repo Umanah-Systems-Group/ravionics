@@ -987,3 +987,6 @@ html { scroll-padding-top: 64px; }
   .scrub-notes > .on { transform: translate(-50%, 0); }
   .k-jobs-film { object-position: 50% 30%; }
 }
+
+/* footer on the narrowest phones: two columns still fit "Coverage Model" */
+@media (max-width: 400px) { .foot .foot-grid { gap: 28px 18px; font-size: .9rem; } }
